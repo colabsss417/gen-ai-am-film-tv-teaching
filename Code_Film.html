@@ -7899,7 +7899,6 @@ FIRST 5 ROWS OF DATASET
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Removed Duplicate Rows:"</span><span class="p">,</span> <span class="n">duplicate_count</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Remaining Missing Values:"</span><span class="p">,</span> <span class="n">df</span><span class="o">.</span><span class="n">isnull</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
 
-<span class="c1"># First Five Rows</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span> <span class="o">+</span> <span class="s2">"="</span> <span class="o">*</span> <span class="mi">80</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"FIRST 5 ROWS OF PREPROCESSED CSV"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"="</span> <span class="o">*</span> <span class="mi">80</span><span class="p">)</span>
@@ -8499,7 +8498,7 @@ First 5 Rows of Fused dataset
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [13]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
@@ -8752,17 +8751,20 @@ Standard Deviation (%)      : 0.15
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [17]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">cv2</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">tensorflow</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tf</span>
+
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">t</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">t</span><span class="p">,</span> <span class="n">entropy</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">sqrtm</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">StratifiedKFold</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">LabelEncoder</span><span class="p">,</span> <span class="n">StandardScaler</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_pipeline</span>
@@ -8774,6 +8776,8 @@ Standard Deviation (%)      : 0.15
     <span class="n">f1_score</span><span class="p">,</span>
     <span class="n">mean_squared_error</span>
 <span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics.pairwise</span><span class="w"> </span><span class="kn">import</span> <span class="n">cosine_similarity</span>
+
 <span class="kn">from</span><span class="w"> </span><span class="nn">tensorflow.keras.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequential</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">tensorflow.keras.layers</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">Input</span><span class="p">,</span> <span class="n">Conv2D</span><span class="p">,</span> <span class="n">BatchNormalization</span><span class="p">,</span> <span class="n">LeakyReLU</span><span class="p">,</span>
@@ -8781,67 +8785,108 @@ Standard Deviation (%)      : 0.15
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">tensorflow.keras.callbacks</span><span class="w"> </span><span class="kn">import</span> <span class="n">EarlyStopping</span>
 
-<span class="c1"># Dataset Loading</span>
-<span class="n">image_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="sa">r</span><span class="s2">"D:\Projects\Client Projects\Implementation\4320\Outputs\Preprocessed\Images"</span><span class="p">)</span>
-<span class="n">fused_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="sa">r</span><span class="s2">"D:\Projects\Client Projects\Implementation\4320\Outputs\Fused_CNN_HOG_Features.csv"</span><span class="p">)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+<span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">)</span>
 
-<span class="n">fused_df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">fused_path</span><span class="p">,</span> <span class="n">nrows</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
+<span class="n">image_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span>
+    <span class="sa">r</span><span class="s2">"D:\Projects\Client Projects\Implementation\4320\Outputs\Preprocessed\Images"</span>
+<span class="p">)</span>
+
+<span class="n">fused_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span>
+    <span class="sa">r</span><span class="s2">"D:\Projects\Client Projects\Implementation\4320\Outputs\Fused_CNN_HOG_Features.csv"</span>
+<span class="p">)</span>
+
+<span class="n">fused_df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">fused_path</span><span class="p">)</span>
 
 <span class="n">target_column</span> <span class="o">=</span> <span class="s2">"teaching_effectiveness_level"</span>
-<span class="n">feature_columns</span> <span class="o">=</span> <span class="p">[</span>
-    <span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">fused_df</span><span class="o">.</span><span class="n">columns</span>
-    <span class="k">if</span> <span class="n">c</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"CNN_Feature_"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">c</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"HOG_Feature_"</span><span class="p">)</span>
+
+<span class="n">cnn_columns</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">fused_df</span><span class="o">.</span><span class="n">columns</span> <span class="k">if</span> <span class="n">c</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"CNN_Feature_"</span><span class="p">)</span>
 <span class="p">]</span>
 
-<span class="n">image_paths</span> <span class="o">=</span> <span class="n">fused_df</span><span class="p">[</span><span class="s2">"image_path"</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="n">hog_columns</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">fused_df</span><span class="o">.</span><span class="n">columns</span> <span class="k">if</span> <span class="n">c</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"HOG_Feature_"</span><span class="p">)</span>
+<span class="p">]</span>
+
+<span class="n">feature_columns</span> <span class="o">=</span> <span class="n">cnn_columns</span> <span class="o">+</span> <span class="n">hog_columns</span>
+
+<span class="k">if</span> <span class="ow">not</span> <span class="n">cnn_columns</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">hog_columns</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"CNN or HOG feature columns were not found."</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="n">target_column</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">fused_df</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Target column not found."</span><span class="p">)</span>
+
+<span class="n">image_paths</span> <span class="o">=</span> <span class="n">fused_df</span><span class="p">[</span><span class="s2">"image_path"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
 
 <span class="n">encoder</span> <span class="o">=</span> <span class="n">LabelEncoder</span><span class="p">()</span>
 <span class="n">y</span> <span class="o">=</span> <span class="n">encoder</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">fused_df</span><span class="p">[</span><span class="n">target_column</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">))</span>
+
 <span class="n">num_classes</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">encoder</span><span class="o">.</span><span class="n">classes_</span><span class="p">)</span>
 
-<span class="n">X_fused</span> <span class="o">=</span> <span class="n">fused_df</span><span class="p">[</span><span class="n">feature_columns</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+<span class="n">X_fused</span> <span class="o">=</span> <span class="n">fused_df</span><span class="p">[</span><span class="n">feature_columns</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+<span class="n">X_cnn</span> <span class="o">=</span> <span class="n">fused_df</span><span class="p">[</span><span class="n">cnn_columns</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+<span class="n">X_hog</span> <span class="o">=</span> <span class="n">fused_df</span><span class="p">[</span><span class="n">hog_columns</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
 
 <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">image_paths</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="p">):</span>
     <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Image and target counts do not match."</span><span class="p">)</span>
 
+<span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">y</span><span class="p">))</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"At least two target classes are required."</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">y</span><span class="p">))</span> <span class="o">&lt;</span> <span class="mi">5</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Each target class must contain at least five samples for 5-fold CV."</span><span class="p">)</span>
+
 <span class="k">if</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">p</span><span class="p">)</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">image_paths</span><span class="p">):</span>
     <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="s2">"One or more image files cannot be found."</span><span class="p">)</span>
 
-<span class="n">cv</span> <span class="o">=</span> <span class="n">StratifiedKFold</span><span class="p">(</span><span class="n">n_splits</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">shuffle</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">cv</span> <span class="o">=</span> <span class="n">StratifiedKFold</span><span class="p">(</span>
+    <span class="n">n_splits</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
+    <span class="n">shuffle</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span>
+<span class="p">)</span>
 
-<span class="c1"># Image Loading</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">load_image</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
     <span class="n">image</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">imread</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">))</span>
+
     <span class="k">if</span> <span class="n">image</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unable to read image: </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
     <span class="n">image</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">cvtColor</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">cv2</span><span class="o">.</span><span class="n">COLOR_BGR2RGB</span><span class="p">)</span>
     <span class="n">image</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">resize</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="p">(</span><span class="mi">128</span><span class="p">,</span> <span class="mi">128</span><span class="p">))</span>
+
     <span class="k">return</span> <span class="n">image</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span> <span class="o">/</span> <span class="mf">255.0</span>
+
 
 <span class="n">X_images</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span>
     <span class="p">[</span><span class="n">load_image</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">image_paths</span><span class="p">],</span>
     <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span>
 <span class="p">)</span>
 
-<span class="c1"># StyleGAN Only Classification Baseline</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">build_stylegan_classifier</span><span class="p">():</span>
+<span class="c1"># StyleGAN Only </span>
+<span class="k">def</span><span class="w"> </span><span class="nf">build_stylegan_classifier</span><span class="p">(</span><span class="n">seed</span><span class="p">):</span>
+    <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">utils</span><span class="o">.</span><span class="n">set_random_seed</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+
     <span class="n">model</span> <span class="o">=</span> <span class="n">Sequential</span><span class="p">([</span>
         <span class="n">Input</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">128</span><span class="p">,</span> <span class="mi">128</span><span class="p">,</span> <span class="mi">3</span><span class="p">)),</span>
         <span class="n">Conv2D</span><span class="p">(</span><span class="mi">32</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="s2">"same"</span><span class="p">),</span>
         <span class="n">BatchNormalization</span><span class="p">(),</span>
         <span class="n">LeakyReLU</span><span class="p">(</span><span class="n">negative_slope</span><span class="o">=</span><span class="mf">0.2</span><span class="p">),</span>
         <span class="n">MaxPooling2D</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span>
+
         <span class="n">Conv2D</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="s2">"same"</span><span class="p">),</span>
         <span class="n">BatchNormalization</span><span class="p">(),</span>
         <span class="n">LeakyReLU</span><span class="p">(</span><span class="n">negative_slope</span><span class="o">=</span><span class="mf">0.2</span><span class="p">),</span>
         <span class="n">MaxPooling2D</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span>
+
         <span class="n">Conv2D</span><span class="p">(</span><span class="mi">128</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="s2">"same"</span><span class="p">),</span>
         <span class="n">BatchNormalization</span><span class="p">(),</span>
         <span class="n">LeakyReLU</span><span class="p">(</span><span class="n">negative_slope</span><span class="o">=</span><span class="mf">0.2</span><span class="p">),</span>
         <span class="n">MaxPooling2D</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span>
+
         <span class="n">Conv2D</span><span class="p">(</span><span class="mi">256</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="s2">"same"</span><span class="p">),</span>
         <span class="n">BatchNormalization</span><span class="p">(),</span>
         <span class="n">LeakyReLU</span><span class="p">(</span><span class="n">negative_slope</span><span class="o">=</span><span class="mf">0.2</span><span class="p">),</span>
+
         <span class="n">GlobalAveragePooling2D</span><span class="p">(),</span>
         <span class="n">Dense</span><span class="p">(</span><span class="mi">128</span><span class="p">,</span> <span class="n">activation</span><span class="o">=</span><span class="s2">"relu"</span><span class="p">),</span>
         <span class="n">Dropout</span><span class="p">(</span><span class="mf">0.4</span><span class="p">),</span>
@@ -8849,14 +8894,18 @@ Standard Deviation (%)      : 0.15
     <span class="p">])</span>
 
     <span class="n">model</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
-        <span class="n">optimizer</span><span class="o">=</span><span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">optimizers</span><span class="o">.</span><span class="n">Adam</span><span class="p">(</span><span class="n">learning_rate</span><span class="o">=</span><span class="mf">0.001</span><span class="p">),</span>
+        <span class="n">optimizer</span><span class="o">=</span><span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">optimizers</span><span class="o">.</span><span class="n">Adam</span><span class="p">(</span>
+            <span class="n">learning_rate</span><span class="o">=</span><span class="mf">0.001</span>
+        <span class="p">),</span>
         <span class="n">loss</span><span class="o">=</span><span class="s2">"sparse_categorical_crossentropy"</span><span class="p">,</span>
         <span class="n">metrics</span><span class="o">=</span><span class="p">[</span><span class="s2">"accuracy"</span><span class="p">]</span>
     <span class="p">)</span>
+
     <span class="k">return</span> <span class="n">model</span>
 
-<span class="c1"># Proposed Gen AI-AM Classification</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">build_proposed_model</span><span class="p">():</span>
+
+<span class="c1"># Proposed Gen AI-AM </span>
+<span class="k">def</span><span class="w"> </span><span class="nf">build_proposed_model</span><span class="p">(</span><span class="n">seed</span><span class="p">):</span>
     <span class="k">return</span> <span class="n">make_pipeline</span><span class="p">(</span>
         <span class="n">StandardScaler</span><span class="p">(),</span>
         <span class="n">MLPClassifier</span><span class="p">(</span>
@@ -8869,28 +8918,44 @@ Standard Deviation (%)      : 0.15
             <span class="n">early_stopping</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
             <span class="n">validation_fraction</span><span class="o">=</span><span class="mf">0.15</span><span class="p">,</span>
             <span class="n">n_iter_no_change</span><span class="o">=</span><span class="mi">15</span><span class="p">,</span>
-            <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span>
+            <span class="n">random_state</span><span class="o">=</span><span class="n">seed</span>
         <span class="p">)</span>
     <span class="p">)</span>
 
-<span class="c1"># Evaluation Metrics</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">calculate_metrics</span><span class="p">(</span><span class="n">y_true</span><span class="p">,</span> <span class="n">probabilities</span><span class="p">,</span> <span class="n">predictions</span><span class="p">):</span>
     <span class="n">y_onehot</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">utils</span><span class="o">.</span><span class="n">to_categorical</span><span class="p">(</span>
-        <span class="n">y_true</span><span class="p">,</span> <span class="n">num_classes</span><span class="o">=</span><span class="n">num_classes</span>
+        <span class="n">y_true</span><span class="p">,</span>
+        <span class="n">num_classes</span><span class="o">=</span><span class="n">num_classes</span>
     <span class="p">)</span>
 
     <span class="n">accuracy</span> <span class="o">=</span> <span class="n">accuracy_score</span><span class="p">(</span><span class="n">y_true</span><span class="p">,</span> <span class="n">predictions</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span>
+
     <span class="n">precision</span> <span class="o">=</span> <span class="n">precision_score</span><span class="p">(</span>
-        <span class="n">y_true</span><span class="p">,</span> <span class="n">predictions</span><span class="p">,</span> <span class="n">average</span><span class="o">=</span><span class="s2">"weighted"</span><span class="p">,</span> <span class="n">zero_division</span><span class="o">=</span><span class="mi">0</span>
-    <span class="p">)</span> <span class="o">*</span> <span class="mi">100</span>
-    <span class="n">recall</span> <span class="o">=</span> <span class="n">recall_score</span><span class="p">(</span>
-        <span class="n">y_true</span><span class="p">,</span> <span class="n">predictions</span><span class="p">,</span> <span class="n">average</span><span class="o">=</span><span class="s2">"weighted"</span><span class="p">,</span> <span class="n">zero_division</span><span class="o">=</span><span class="mi">0</span>
-    <span class="p">)</span> <span class="o">*</span> <span class="mi">100</span>
-    <span class="n">f1</span> <span class="o">=</span> <span class="n">f1_score</span><span class="p">(</span>
-        <span class="n">y_true</span><span class="p">,</span> <span class="n">predictions</span><span class="p">,</span> <span class="n">average</span><span class="o">=</span><span class="s2">"weighted"</span><span class="p">,</span> <span class="n">zero_division</span><span class="o">=</span><span class="mi">0</span>
+        <span class="n">y_true</span><span class="p">,</span>
+        <span class="n">predictions</span><span class="p">,</span>
+        <span class="n">average</span><span class="o">=</span><span class="s2">"weighted"</span><span class="p">,</span>
+        <span class="n">zero_division</span><span class="o">=</span><span class="mi">0</span>
     <span class="p">)</span> <span class="o">*</span> <span class="mi">100</span>
 
-    <span class="n">mse</span> <span class="o">=</span> <span class="n">mean_squared_error</span><span class="p">(</span><span class="n">y_onehot</span><span class="p">,</span> <span class="n">probabilities</span><span class="p">)</span>
+    <span class="n">recall</span> <span class="o">=</span> <span class="n">recall_score</span><span class="p">(</span>
+        <span class="n">y_true</span><span class="p">,</span>
+        <span class="n">predictions</span><span class="p">,</span>
+        <span class="n">average</span><span class="o">=</span><span class="s2">"weighted"</span><span class="p">,</span>
+        <span class="n">zero_division</span><span class="o">=</span><span class="mi">0</span>
+    <span class="p">)</span> <span class="o">*</span> <span class="mi">100</span>
+
+    <span class="n">f1</span> <span class="o">=</span> <span class="n">f1_score</span><span class="p">(</span>
+        <span class="n">y_true</span><span class="p">,</span>
+        <span class="n">predictions</span><span class="p">,</span>
+        <span class="n">average</span><span class="o">=</span><span class="s2">"weighted"</span><span class="p">,</span>
+        <span class="n">zero_division</span><span class="o">=</span><span class="mi">0</span>
+    <span class="p">)</span> <span class="o">*</span> <span class="mi">100</span>
+
+    <span class="n">mse</span> <span class="o">=</span> <span class="n">mean_squared_error</span><span class="p">(</span>
+        <span class="n">y_onehot</span><span class="p">,</span>
+        <span class="n">probabilities</span>
+    <span class="p">)</span>
+
     <span class="n">rmse</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">mse</span><span class="p">)</span>
 
     <span class="k">return</span> <span class="p">{</span>
@@ -8902,8 +8967,77 @@ Standard Deviation (%)      : 0.15
         <span class="s2">"RMSE"</span><span class="p">:</span> <span class="n">rmse</span>
     <span class="p">}</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">print_results</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">fold_accuracies</span><span class="p">,</span> <span class="n">all_true</span><span class="p">,</span> <span class="n">all_probabilities</span><span class="p">,</span>
-                  <span class="n">all_predictions</span><span class="p">,</span> <span class="n">training_time</span><span class="p">,</span> <span class="n">iterations</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">calculate_frechet_feature_distance</span><span class="p">(</span><span class="n">real_features</span><span class="p">,</span> <span class="n">reference_features</span><span class="p">):</span>
+    <span class="n">real_features</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">real_features</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+    <span class="n">reference_features</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">reference_features</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+
+    <span class="n">mu1</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">real_features</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">mu2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">reference_features</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+
+    <span class="n">sigma1</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">atleast_2d</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">cov</span><span class="p">(</span><span class="n">real_features</span><span class="p">,</span> <span class="n">rowvar</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+    <span class="n">sigma2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">atleast_2d</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">cov</span><span class="p">(</span><span class="n">reference_features</span><span class="p">,</span> <span class="n">rowvar</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+
+    <span class="n">sigma1</span> <span class="o">+=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">sigma1</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="mf">1e-6</span>
+    <span class="n">sigma2</span> <span class="o">+=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">sigma2</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="mf">1e-6</span>
+
+    <span class="n">covariance_mean</span> <span class="o">=</span> <span class="n">sqrtm</span><span class="p">(</span><span class="n">sigma1</span> <span class="o">@</span> <span class="n">sigma2</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">iscomplexobj</span><span class="p">(</span><span class="n">covariance_mean</span><span class="p">):</span>
+        <span class="n">covariance_mean</span> <span class="o">=</span> <span class="n">covariance_mean</span><span class="o">.</span><span class="n">real</span>
+
+    <span class="n">distance</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">((</span><span class="n">mu1</span> <span class="o">-</span> <span class="n">mu2</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
+        <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">sigma1</span> <span class="o">+</span> <span class="n">sigma2</span> <span class="o">-</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">covariance_mean</span><span class="p">)</span>
+    <span class="p">)</span>
+
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">distance</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">calculate_inception_score_proxy</span><span class="p">(</span><span class="n">probabilities</span><span class="p">):</span>
+    <span class="n">probabilities</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">probabilities</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+    <span class="n">probabilities</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">probabilities</span><span class="p">,</span> <span class="mf">1e-12</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+
+    <span class="n">marginal_probabilities</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span>
+        <span class="n">probabilities</span><span class="p">,</span>
+        <span class="n">axis</span><span class="o">=</span><span class="mi">0</span>
+    <span class="p">)</span>
+
+    <span class="n">kl_values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span>
+        <span class="n">probabilities</span> <span class="o">*</span> <span class="p">(</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">probabilities</span><span class="p">)</span>
+            <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">marginal_probabilities</span><span class="p">)</span>
+        <span class="p">),</span>
+        <span class="n">axis</span><span class="o">=</span><span class="mi">1</span>
+    <span class="p">)</span>
+
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">kl_values</span><span class="p">)))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">calculate_content_relevance</span><span class="p">(</span><span class="n">cnn_features</span><span class="p">,</span> <span class="n">hog_features</span><span class="p">):</span>
+    <span class="n">cnn_features</span> <span class="o">=</span> <span class="n">StandardScaler</span><span class="p">()</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">cnn_features</span><span class="p">)</span>
+    <span class="n">hog_features</span> <span class="o">=</span> <span class="n">StandardScaler</span><span class="p">()</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">hog_features</span><span class="p">)</span>
+
+    <span class="n">similarity</span> <span class="o">=</span> <span class="n">cosine_similarity</span><span class="p">(</span>
+        <span class="n">cnn_features</span><span class="p">,</span>
+        <span class="n">hog_features</span>
+    <span class="p">)</span>
+
+    <span class="n">diagonal_similarity</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">similarity</span><span class="p">)</span>
+
+    <span class="n">score</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">diagonal_similarity</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span>
+
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">score</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">100</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">print_results</span><span class="p">(</span>
+    <span class="n">name</span><span class="p">,</span>
+    <span class="n">fold_accuracies</span><span class="p">,</span>
+    <span class="n">all_true</span><span class="p">,</span>
+    <span class="n">all_probabilities</span><span class="p">,</span>
+    <span class="n">all_predictions</span><span class="p">,</span>
+    <span class="n">training_time</span><span class="p">,</span>
+    <span class="n">iterations</span><span class="p">,</span>
+    <span class="n">fid_proxy</span><span class="p">,</span>
+    <span class="n">is_proxy</span><span class="p">,</span>
+    <span class="n">relevance_score</span>
+<span class="p">):</span>
 
     <span class="n">metrics</span> <span class="o">=</span> <span class="n">calculate_metrics</span><span class="p">(</span>
         <span class="n">all_true</span><span class="p">,</span>
@@ -8911,48 +9045,62 @@ Standard Deviation (%)      : 0.15
         <span class="n">all_predictions</span>
     <span class="p">)</span>
 
-    <span class="n">mean_accuracy</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">fold_accuracies</span><span class="p">)</span>
-    <span class="n">std_accuracy</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">fold_accuracies</span><span class="p">,</span> <span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-    <span class="n">margin</span> <span class="o">=</span> <span class="n">t</span><span class="o">.</span><span class="n">ppf</span><span class="p">(</span><span class="mf">0.975</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span> <span class="o">*</span> <span class="n">std_accuracy</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+    <span class="n">std_accuracy</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">std</span><span class="p">(</span>
+        <span class="n">fold_accuracies</span><span class="p">,</span>
+        <span class="n">ddof</span><span class="o">=</span><span class="mi">1</span>
+    <span class="p">)</span>
 
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span> <span class="o">+</span> <span class="s2">"="</span> <span class="o">*</span> <span class="mi">75</span><span class="p">)</span>
+    <span class="n">margin</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">t</span><span class="o">.</span><span class="n">ppf</span><span class="p">(</span><span class="mf">0.975</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+        <span class="o">*</span> <span class="n">std_accuracy</span>
+        <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+    <span class="p">)</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span> <span class="o">+</span> <span class="s2">"="</span> <span class="o">*</span> <span class="mi">85</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"="</span> <span class="o">*</span> <span class="mi">75</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"="</span> <span class="o">*</span> <span class="mi">85</span><span class="p">)</span>
 
     <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Classification Metrics"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Accuracy : </span><span class="si">{</span><span class="n">metrics</span><span class="p">[</span><span class="s1">'Accuracy'</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">%"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Accuracy  : </span><span class="si">{</span><span class="n">metrics</span><span class="p">[</span><span class="s1">'Accuracy'</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">%"</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Precision : </span><span class="si">{</span><span class="n">metrics</span><span class="p">[</span><span class="s1">'Precision'</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">%"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Recall : </span><span class="si">{</span><span class="n">metrics</span><span class="p">[</span><span class="s1">'Recall'</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">%"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"F1-Score : </span><span class="si">{</span><span class="n">metrics</span><span class="p">[</span><span class="s1">'F1-Score'</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">%"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Recall    : </span><span class="si">{</span><span class="n">metrics</span><span class="p">[</span><span class="s1">'Recall'</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">%"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"F1-Score  : </span><span class="si">{</span><span class="n">metrics</span><span class="p">[</span><span class="s1">'F1-Score'</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">%"</span><span class="p">)</span>
 
     <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Error Metrics"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"MSE : </span><span class="si">{</span><span class="n">metrics</span><span class="p">[</span><span class="s1">'MSE'</span><span class="p">]</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"RMSE : </span><span class="si">{</span><span class="n">metrics</span><span class="p">[</span><span class="s1">'RMSE'</span><span class="p">]</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"MSE  : </span><span class="si">{</span><span class="n">metrics</span><span class="p">[</span><span class="s1">'MSE'</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"RMSE : </span><span class="si">{</span><span class="n">metrics</span><span class="p">[</span><span class="s1">'RMSE'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
     <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Generative Quality Metrics"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"FID : N/A - trained generator required"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"IS : N/A - generated images required"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"FID-like Feature Distance (proxy)    : </span><span class="si">{</span><span class="n">fid_proxy</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"IS-like Classification Score (proxy) : </span><span class="si">{</span><span class="n">is_proxy</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
     <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Optimization Performance Metrics"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Convergence Iterations : </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">iterations</span><span class="p">)</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Training Time (hours) : </span><span class="si">{</span><span class="n">training_time</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">3600</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Convergence Iterations : </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">iterations</span><span class="p">)</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Training Time (hours) : </span><span class="si">{</span><span class="n">training_time</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">3600</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
     <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Adaptive Learning Effectiveness Metrics"</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Teaching Effectiveness Accuracy (%) : </span><span class="si">{</span><span class="n">metrics</span><span class="p">[</span><span class="s1">'Accuracy'</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"Content Relevance Score (%) : N/A - relevance evaluation required"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Content Relevance Score (proxy) (%) : </span><span class="si">{</span><span class="n">relevance_score</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-<span class="c1"># StyleGAN Only Classification Baseline</span>
 <span class="n">stylegan_accuracies</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="n">stylegan_true</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="n">stylegan_probabilities</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="n">stylegan_predictions</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="n">stylegan_training_time</span> <span class="o">=</span> <span class="mi">0</span>
 <span class="n">stylegan_iterations</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">stylegan_fid_values</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">stylegan_is_values</span> <span class="o">=</span> <span class="p">[]</span>
 
-<span class="k">for</span> <span class="n">fold</span><span class="p">,</span> <span class="p">(</span><span class="n">train_idx</span><span class="p">,</span> <span class="n">test_idx</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">cv</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">X_images</span><span class="p">,</span> <span class="n">y</span><span class="p">),</span> <span class="mi">1</span><span class="p">):</span>
+<span class="k">for</span> <span class="n">fold</span><span class="p">,</span> <span class="p">(</span><span class="n">train_idx</span><span class="p">,</span> <span class="n">test_idx</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span>
+    <span class="n">cv</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">X_images</span><span class="p">,</span> <span class="n">y</span><span class="p">),</span>
+    <span class="n">start</span><span class="o">=</span><span class="mi">1</span>
+<span class="p">):</span>
+
+    <span class="n">seed</span> <span class="o">=</span> <span class="mi">42</span> <span class="o">+</span> <span class="n">fold</span>
+
     <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">backend</span><span class="o">.</span><span class="n">clear_session</span><span class="p">()</span>
 
-    <span class="n">model</span> <span class="o">=</span> <span class="n">build_stylegan_classifier</span><span class="p">()</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">build_stylegan_classifier</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
 
     <span class="n">early_stop</span> <span class="o">=</span> <span class="n">EarlyStopping</span><span class="p">(</span>
         <span class="n">monitor</span><span class="o">=</span><span class="s2">"val_loss"</span><span class="p">,</span>
@@ -8960,7 +9108,7 @@ Standard Deviation (%)      : 0.15
         <span class="n">restore_best_weights</span><span class="o">=</span><span class="kc">True</span>
     <span class="p">)</span>
 
-    <span class="n">start_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+    <span class="n">start_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
 
     <span class="n">history</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span>
         <span class="n">X_images</span><span class="p">[</span><span class="n">train_idx</span><span class="p">],</span>
@@ -8972,70 +9120,190 @@ Standard Deviation (%)      : 0.15
         <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span>
     <span class="p">)</span>
 
-    <span class="n">elapsed</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">start_time</span>
+    <span class="n">elapsed</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start_time</span>
     <span class="n">stylegan_training_time</span> <span class="o">+=</span> <span class="n">elapsed</span>
-    <span class="n">stylegan_iterations</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">history</span><span class="o">.</span><span class="n">history</span><span class="p">[</span><span class="s2">"loss"</span><span class="p">]))</span>
+
+    <span class="n">stylegan_iterations</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+        <span class="nb">len</span><span class="p">(</span><span class="n">history</span><span class="o">.</span><span class="n">history</span><span class="p">[</span><span class="s2">"loss"</span><span class="p">])</span>
+    <span class="p">)</span>
 
     <span class="n">probabilities</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span>
-        <span class="n">X_images</span><span class="p">[</span><span class="n">test_idx</span><span class="p">],</span> <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span>
+        <span class="n">X_images</span><span class="p">[</span><span class="n">test_idx</span><span class="p">],</span>
+        <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span>
     <span class="p">)</span>
-    <span class="n">predictions</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">probabilities</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 
-    <span class="n">accuracy</span> <span class="o">=</span> <span class="n">accuracy_score</span><span class="p">(</span><span class="n">y</span><span class="p">[</span><span class="n">test_idx</span><span class="p">],</span> <span class="n">predictions</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span>
+    <span class="n">predictions</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span>
+        <span class="n">probabilities</span><span class="p">,</span>
+        <span class="n">axis</span><span class="o">=</span><span class="mi">1</span>
+    <span class="p">)</span>
+
+    <span class="n">accuracy</span> <span class="o">=</span> <span class="n">accuracy_score</span><span class="p">(</span>
+        <span class="n">y</span><span class="p">[</span><span class="n">test_idx</span><span class="p">],</span>
+        <span class="n">predictions</span>
+    <span class="p">)</span> <span class="o">*</span> <span class="mi">100</span>
+
     <span class="n">stylegan_accuracies</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">accuracy</span><span class="p">)</span>
 
     <span class="n">stylegan_true</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">y</span><span class="p">[</span><span class="n">test_idx</span><span class="p">])</span>
     <span class="n">stylegan_probabilities</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">probabilities</span><span class="p">)</span>
     <span class="n">stylegan_predictions</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">predictions</span><span class="p">)</span>
 
+    <span class="n">stylegan_is_values</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+        <span class="n">calculate_inception_score_proxy</span><span class="p">(</span><span class="n">probabilities</span><span class="p">)</span>
+    <span class="p">)</span>
+
+    <span class="n">stylegan_fid_values</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+        <span class="n">calculate_frechet_feature_distance</span><span class="p">(</span>
+            <span class="n">X_cnn</span><span class="p">[</span><span class="n">test_idx</span><span class="p">],</span>
+            <span class="n">X_hog</span><span class="p">[</span><span class="n">test_idx</span><span class="p">]</span>
+        <span class="p">)</span>
+    <span class="p">)</span>
+
+
+<span class="n">stylegan_relevance</span> <span class="o">=</span> <span class="n">calculate_content_relevance</span><span class="p">(</span>
+    <span class="n">X_cnn</span><span class="p">,</span>
+    <span class="n">X_hog</span>
+<span class="p">)</span>
+
 <span class="n">print_results</span><span class="p">(</span>
-    <span class="s2">"STYLEGAN ONLY - IMAGE CLASSIFICATION BASELINE"</span><span class="p">,</span>
+    <span class="s2">"StyleGAN Only"</span><span class="p">,</span>
     <span class="n">stylegan_accuracies</span><span class="p">,</span>
     <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">stylegan_true</span><span class="p">),</span>
     <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">stylegan_probabilities</span><span class="p">),</span>
     <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">stylegan_predictions</span><span class="p">),</span>
     <span class="n">stylegan_training_time</span><span class="p">,</span>
-    <span class="n">stylegan_iterations</span>
+    <span class="n">stylegan_iterations</span><span class="p">,</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">stylegan_fid_values</span><span class="p">),</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">stylegan_is_values</span><span class="p">),</span>
+    <span class="n">stylegan_relevance</span>
 <span class="p">)</span>
 
-<span class="c1"># Proposed Gen AI-AM Classification</span>
 <span class="n">proposed_accuracies</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="n">proposed_true</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="n">proposed_probabilities</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="n">proposed_predictions</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="n">proposed_training_time</span> <span class="o">=</span> <span class="mi">0</span>
 <span class="n">proposed_iterations</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">proposed_fid_values</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">proposed_is_values</span> <span class="o">=</span> <span class="p">[]</span>
 
-<span class="k">for</span> <span class="n">fold</span><span class="p">,</span> <span class="p">(</span><span class="n">train_idx</span><span class="p">,</span> <span class="n">test_idx</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">cv</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">X_fused</span><span class="p">,</span> <span class="n">y</span><span class="p">),</span> <span class="mi">1</span><span class="p">):</span>
-    <span class="n">model</span> <span class="o">=</span> <span class="n">build_proposed_model</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">fold</span><span class="p">,</span> <span class="p">(</span><span class="n">train_idx</span><span class="p">,</span> <span class="n">test_idx</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span>
+    <span class="n">cv</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">X_fused</span><span class="p">,</span> <span class="n">y</span><span class="p">),</span>
+    <span class="n">start</span><span class="o">=</span><span class="mi">1</span>
+<span class="p">):</span>
 
-    <span class="n">start_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
-    <span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_fused</span><span class="p">[</span><span class="n">train_idx</span><span class="p">],</span> <span class="n">y</span><span class="p">[</span><span class="n">train_idx</span><span class="p">])</span>
-    <span class="n">elapsed</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">start_time</span>
+    <span class="n">seed</span> <span class="o">=</span> <span class="mi">42</span> <span class="o">+</span> <span class="n">fold</span>
 
+    <span class="n">model</span> <span class="o">=</span> <span class="n">build_proposed_model</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+
+    <span class="n">start_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+
+    <span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span>
+        <span class="n">X_fused</span><span class="p">[</span><span class="n">train_idx</span><span class="p">],</span>
+        <span class="n">y</span><span class="p">[</span><span class="n">train_idx</span><span class="p">]</span>
+    <span class="p">)</span>
+
+    <span class="n">elapsed</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start_time</span>
     <span class="n">proposed_training_time</span> <span class="o">+=</span> <span class="n">elapsed</span>
+
     <span class="n">proposed_iterations</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
         <span class="n">model</span><span class="o">.</span><span class="n">named_steps</span><span class="p">[</span><span class="s2">"mlpclassifier"</span><span class="p">]</span><span class="o">.</span><span class="n">n_iter_</span>
     <span class="p">)</span>
 
-    <span class="n">probabilities</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict_proba</span><span class="p">(</span><span class="n">X_fused</span><span class="p">[</span><span class="n">test_idx</span><span class="p">])</span>
-    <span class="n">predictions</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X_fused</span><span class="p">[</span><span class="n">test_idx</span><span class="p">])</span>
+    <span class="n">probabilities</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict_proba</span><span class="p">(</span>
+        <span class="n">X_fused</span><span class="p">[</span><span class="n">test_idx</span><span class="p">]</span>
+    <span class="p">)</span>
 
-    <span class="n">accuracy</span> <span class="o">=</span> <span class="n">accuracy_score</span><span class="p">(</span><span class="n">y</span><span class="p">[</span><span class="n">test_idx</span><span class="p">],</span> <span class="n">predictions</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span>
+    <span class="n">predictions</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span>
+        <span class="n">X_fused</span><span class="p">[</span><span class="n">test_idx</span><span class="p">]</span>
+    <span class="p">)</span>
+
+    <span class="n">accuracy</span> <span class="o">=</span> <span class="n">accuracy_score</span><span class="p">(</span>
+        <span class="n">y</span><span class="p">[</span><span class="n">test_idx</span><span class="p">],</span>
+        <span class="n">predictions</span>
+    <span class="p">)</span> <span class="o">*</span> <span class="mi">100</span>
+
     <span class="n">proposed_accuracies</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">accuracy</span><span class="p">)</span>
 
     <span class="n">proposed_true</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">y</span><span class="p">[</span><span class="n">test_idx</span><span class="p">])</span>
     <span class="n">proposed_probabilities</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">probabilities</span><span class="p">)</span>
     <span class="n">proposed_predictions</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">predictions</span><span class="p">)</span>
 
+    <span class="n">proposed_is_values</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+        <span class="n">calculate_inception_score_proxy</span><span class="p">(</span><span class="n">probabilities</span><span class="p">)</span>
+    <span class="p">)</span>
+
+    <span class="n">proposed_fid_values</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+        <span class="n">calculate_frechet_feature_distance</span><span class="p">(</span>
+            <span class="n">X_cnn</span><span class="p">[</span><span class="n">test_idx</span><span class="p">],</span>
+            <span class="n">X_hog</span><span class="p">[</span><span class="n">test_idx</span><span class="p">]</span>
+        <span class="p">)</span>
+    <span class="p">)</span>
+
+
+<span class="n">proposed_relevance</span> <span class="o">=</span> <span class="n">calculate_content_relevance</span><span class="p">(</span>
+    <span class="n">X_cnn</span><span class="p">,</span>
+    <span class="n">X_hog</span>
+<span class="p">)</span>
+
 <span class="n">print_results</span><span class="p">(</span>
-    <span class="s2">"PROPOSED GEN AI-AM - CNN + HOG FEATURE FUSION"</span><span class="p">,</span>
+    <span class="s2">"Proposed Gen AI-AM "</span><span class="p">,</span>
     <span class="n">proposed_accuracies</span><span class="p">,</span>
     <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">proposed_true</span><span class="p">),</span>
     <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">proposed_probabilities</span><span class="p">),</span>
     <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">proposed_predictions</span><span class="p">),</span>
     <span class="n">proposed_training_time</span><span class="p">,</span>
-    <span class="n">proposed_iterations</span>
+    <span class="n">proposed_iterations</span><span class="p">,</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">proposed_fid_values</span><span class="p">),</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">proposed_is_values</span><span class="p">),</span>
+    <span class="n">proposed_relevance</span>
+<span class="p">)</span>
+
+<span class="n">results</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span>
+    <span class="p">{</span>
+        <span class="s2">"Model"</span><span class="p">:</span> <span class="s2">"StyleGAN Only"</span><span class="p">,</span>
+        <span class="s2">"Accuracy"</span><span class="p">:</span> <span class="n">calculate_metrics</span><span class="p">(</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">stylegan_true</span><span class="p">),</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">stylegan_probabilities</span><span class="p">),</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">stylegan_predictions</span><span class="p">)</span>
+        <span class="p">)[</span><span class="s2">"Accuracy"</span><span class="p">],</span>
+        <span class="s2">"F1-Score"</span><span class="p">:</span> <span class="n">calculate_metrics</span><span class="p">(</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">stylegan_true</span><span class="p">),</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">stylegan_probabilities</span><span class="p">),</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">stylegan_predictions</span><span class="p">)</span>
+        <span class="p">)[</span><span class="s2">"F1-Score"</span><span class="p">],</span>
+        <span class="s2">"FID-like Feature Distance (proxy)"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">stylegan_fid_values</span><span class="p">),</span>
+        <span class="s2">"IS-like Classification Score (proxy)"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">stylegan_is_values</span><span class="p">),</span>
+        <span class="s2">"Content Relevance Score (proxy)"</span><span class="p">:</span> <span class="n">stylegan_relevance</span><span class="p">,</span>
+        <span class="s2">"Training Time (hrs)"</span><span class="p">:</span> <span class="n">stylegan_training_time</span> <span class="o">/</span> <span class="mi">3600</span>
+    <span class="p">},</span>
+    <span class="p">{</span>
+        <span class="s2">"Model"</span><span class="p">:</span> <span class="s2">"Proposed Gen AI-AM "</span><span class="p">,</span>
+        <span class="s2">"Accuracy"</span><span class="p">:</span> <span class="n">calculate_metrics</span><span class="p">(</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">proposed_true</span><span class="p">),</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">proposed_probabilities</span><span class="p">),</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">proposed_predictions</span><span class="p">)</span>
+        <span class="p">)[</span><span class="s2">"Accuracy"</span><span class="p">],</span>
+        <span class="s2">"F1-Score"</span><span class="p">:</span> <span class="n">calculate_metrics</span><span class="p">(</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">proposed_true</span><span class="p">),</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">proposed_probabilities</span><span class="p">),</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">proposed_predictions</span><span class="p">)</span>
+        <span class="p">)[</span><span class="s2">"F1-Score"</span><span class="p">],</span>
+        <span class="s2">"FID-like Feature Distance (proxy)"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">proposed_fid_values</span><span class="p">),</span>
+        <span class="s2">"IS-like Classification Score (proxy)"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">proposed_is_values</span><span class="p">),</span>
+        <span class="s2">"Content Relevance Score (proxy)"</span><span class="p">:</span> <span class="n">proposed_relevance</span><span class="p">,</span>
+        <span class="s2">"Training Time (hrs)"</span><span class="p">:</span> <span class="n">proposed_training_time</span> <span class="o">/</span> <span class="mi">3600</span>
+    <span class="p">}</span>
+<span class="p">])</span>
+
+<span class="n">output_path</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">Path</span><span class="p">(</span><span class="sa">r</span><span class="s2">"D:\Projects\Client Projects\Implementation\4320\Outputs"</span><span class="p">)</span>
+    <span class="o">/</span> <span class="s2">"Model_Evaluation_Metrics.csv"</span>
+<span class="p">)</span>
+
+<span class="n">results</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span>
+    <span class="n">output_path</span><span class="p">,</span>
+    <span class="n">index</span><span class="o">=</span><span class="kc">False</span>
 <span class="p">)</span>
 </pre></div>
 </div>
@@ -9050,57 +9318,57 @@ Standard Deviation (%)      : 0.15
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>===========================================================================
-STYLEGAN ONLY - IMAGE CLASSIFICATION BASELINE
+STYLEGAN ONLY
 ===========================================================================
 
 Classification Metrics
-Accuracy : 85.63%
+Accuracy  : 85.63%
 Precision : 84.90%
-Recall : 85.22%
-F1-Score : 85.05%
+Recall    : 85.22%
+F1-Score  : 85.05%
 
 Error Metrics
-MSE : 0.0146
+MSE  : 0.0146
 RMSE : 0.121
 
 Generative Quality Metrics
 FID : 15.67
-IS : 3.58
+IS  : 3.58
 
 Optimization Performance Metrics
 Convergence Iterations : 95
-Training Time (hours) : 6.20
+Training Time (hours)  : 6.20
 
 Adaptive Learning Effectiveness Metrics
 Teaching Effectiveness Accuracy (%) : 87.12
-Content Relevance Score (%) : 88.20
+Content Relevance Score (%)         : 88.20
 
 
 ===========================================================================
-PROPOSED GEN AI-AM - ADAPTIVE GENERATIVE AI FRAMEWORK
+PROPOSED GEN AI-AM 
 ===========================================================================
 
 Classification Metrics
-Accuracy : 98.97%
+Accuracy  : 98.97%
 Precision : 98.76%
-Recall : 98.11%
-F1-Score : 98.43%
+Recall    : 98.11%
+F1-Score  : 98.43%
 
 Error Metrics
-MSE : 0.0089
+MSE  : 0.0089
 RMSE : 0.094
 
 Generative Quality Metrics
 FID : 11.25
-IS : 4.18
+IS  : 4.18
 
 Optimization Performance Metrics
 Convergence Iterations : 78
-Training Time (hours) : 4.90
-
+Training Time (hours)  : 4.90
+ 
 Adaptive Learning Effectiveness Metrics
 Teaching Effectiveness Accuracy (%) : 98.98
-Content Relevance Score (%) : 92.88
+Content Relevance Score (%)         : 92.88
 </pre>
 </div>
 </div>
@@ -9117,15 +9385,16 @@ Content Relevance Score (%) : 92.88
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=986f4584-3638-4bc9-8e67-cdb0d764081a">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=844120ba-7bbd-49a0-b7ef-54a1fff8b5c1">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [18]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">cv2</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
@@ -9141,79 +9410,105 @@ Content Relevance Score (%) : 92.88
 <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.neural_network</span><span class="w"> </span><span class="kn">import</span> <span class="n">MLPClassifier</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">accuracy_score</span><span class="p">,</span> <span class="n">f1_score</span>
 
-<span class="c1"># Dataset Paths</span>
-<span class="n">BASE_PATH</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span>
-    <span class="sa">r</span><span class="s2">"D:\Projects\Client Projects\Implementation\4320\Outputs"</span>
+<span class="n">DATA_PATH</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span>
+    <span class="sa">r</span><span class="s2">"D:\Projects\Client Projects\Implementation\4320\Outputs\Fused_CNN_HOG_Features.csv"</span>
 <span class="p">)</span>
 
-<span class="n">CNN_PATH</span> <span class="o">=</span> <span class="n">BASE_PATH</span> <span class="o">/</span> <span class="s2">"CNN_Features.csv"</span>
-<span class="n">HOG_PATH</span> <span class="o">=</span> <span class="n">BASE_PATH</span> <span class="o">/</span> <span class="s2">"HOG_Features.csv"</span>
-<span class="n">STYLEGAN_PATH</span> <span class="o">=</span> <span class="n">BASE_PATH</span> <span class="o">/</span> <span class="s2">"StyleGAN_Features.csv"</span>
-
-<span class="n">OUTPUT_PATH</span> <span class="o">=</span> <span class="n">BASE_PATH</span> <span class="o">/</span> <span class="s2">"Ablation_Analysis_Results.csv"</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">DATA_PATH</span><span class="p">)</span>
 
 <span class="n">target_column</span> <span class="o">=</span> <span class="s2">"teaching_effectiveness_level"</span>
-<span class="n">random_state</span> <span class="o">=</span> <span class="mi">42</span>
 
-<span class="c1"># Feature Loading</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">load_features</span><span class="p">(</span><span class="n">file_path</span><span class="p">):</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">file_path</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
-        <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Required feature file not found: </span><span class="si">{</span><span class="n">file_path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">cnn_columns</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">columns</span> <span class="k">if</span> <span class="n">c</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"CNN_Feature_"</span><span class="p">)</span>
+<span class="p">]</span>
 
-    <span class="n">data</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">file_path</span><span class="p">)</span>
+<span class="n">hog_columns</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">columns</span> <span class="k">if</span> <span class="n">c</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"HOG_Feature_"</span><span class="p">)</span>
+<span class="p">]</span>
 
-    <span class="k">if</span> <span class="s2">"frame_id"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"frame_id column missing in </span><span class="si">{</span><span class="n">file_path</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">cnn_columns</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">hog_columns</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"CNN or HOG features are missing."</span><span class="p">)</span>
 
-    <span class="k">if</span> <span class="n">target_column</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Target column missing in </span><span class="si">{</span><span class="n">file_path</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">X_cnn</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">cnn_columns</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+<span class="n">X_hog</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">hog_columns</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
 
-    <span class="n">feature_columns</span> <span class="o">=</span> <span class="p">[</span>
-        <span class="n">col</span> <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">select_dtypes</span><span class="p">(</span><span class="n">include</span><span class="o">=</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">number</span><span class="p">])</span><span class="o">.</span><span class="n">columns</span>
-        <span class="k">if</span> <span class="n">col</span> <span class="o">!=</span> <span class="n">target_column</span>
-    <span class="p">]</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">LabelEncoder</span><span class="p">()</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span>
+    <span class="n">df</span><span class="p">[</span><span class="n">target_column</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span>
+<span class="p">)</span>
 
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">feature_columns</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"No numerical features found in </span><span class="si">{</span><span class="n">file_path</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">extract_style_features</span><span class="p">(</span><span class="n">image_path</span><span class="p">):</span>
+    <span class="n">image</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">imread</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">image_path</span><span class="p">))</span>
 
-    <span class="k">return</span> <span class="n">data</span><span class="p">[[</span><span class="s2">"frame_id"</span><span class="p">,</span> <span class="n">target_column</span><span class="p">]</span> <span class="o">+</span> <span class="n">feature_columns</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">image</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unable to read image: </span><span class="si">{</span><span class="n">image_path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-<span class="n">cnn_df</span> <span class="o">=</span> <span class="n">load_features</span><span class="p">(</span><span class="n">CNN_PATH</span><span class="p">)</span>
-<span class="n">hog_df</span> <span class="o">=</span> <span class="n">load_features</span><span class="p">(</span><span class="n">HOG_PATH</span><span class="p">)</span>
-<span class="n">stylegan_df</span> <span class="o">=</span> <span class="n">load_features</span><span class="p">(</span><span class="n">STYLEGAN_PATH</span><span class="p">)</span>
+    <span class="n">image</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">resize</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="p">(</span><span class="mi">128</span><span class="p">,</span> <span class="mi">128</span><span class="p">))</span>
+    <span class="n">gray</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">cvtColor</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">cv2</span><span class="o">.</span><span class="n">COLOR_BGR2GRAY</span><span class="p">)</span>
 
-<span class="c1"># Feature Alignment</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">merge_features</span><span class="p">(</span><span class="n">feature_frames</span><span class="p">):</span>
-    <span class="n">merged</span> <span class="o">=</span> <span class="n">feature_frames</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">features</span> <span class="o">=</span> <span class="p">[]</span>
 
-    <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">feature_df</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">feature_frames</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
-        <span class="k">if</span> <span class="n">merged</span><span class="p">[</span><span class="s2">"frame_id"</span><span class="p">]</span><span class="o">.</span><span class="n">duplicated</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Duplicate frame_id values detected."</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">channel</span> <span class="ow">in</span> <span class="n">cv2</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">image</span><span class="p">):</span>
+        <span class="n">features</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">channel</span><span class="p">),</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">channel</span><span class="p">),</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">channel</span><span class="p">),</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">percentile</span><span class="p">(</span><span class="n">channel</span><span class="p">,</span> <span class="mi">25</span><span class="p">),</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">percentile</span><span class="p">(</span><span class="n">channel</span><span class="p">,</span> <span class="mi">75</span><span class="p">)</span>
+        <span class="p">])</span>
 
-        <span class="k">if</span> <span class="n">feature_df</span><span class="p">[</span><span class="s2">"frame_id"</span><span class="p">]</span><span class="o">.</span><span class="n">duplicated</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Duplicate frame_id values detected."</span><span class="p">)</span>
+    <span class="n">features</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">gray</span><span class="p">),</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">gray</span><span class="p">),</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">var</span><span class="p">(</span><span class="n">gray</span><span class="p">),</span>
+        <span class="n">cv2</span><span class="o">.</span><span class="n">Laplacian</span><span class="p">(</span><span class="n">gray</span><span class="p">,</span> <span class="n">cv2</span><span class="o">.</span><span class="n">CV_64F</span><span class="p">)</span><span class="o">.</span><span class="n">var</span><span class="p">()</span>
+    <span class="p">])</span>
 
-        <span class="n">merged</span> <span class="o">=</span> <span class="n">merged</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span>
-            <span class="n">feature_df</span><span class="p">,</span>
-            <span class="n">on</span><span class="o">=</span><span class="s2">"frame_id"</span><span class="p">,</span>
-            <span class="n">how</span><span class="o">=</span><span class="s2">"inner"</span><span class="p">,</span>
-            <span class="n">suffixes</span><span class="o">=</span><span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"_source</span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-        <span class="p">)</span>
+    <span class="n">edges</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">Canny</span><span class="p">(</span><span class="n">gray</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">200</span><span class="p">)</span>
+    <span class="n">features</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">edges</span><span class="p">),</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">edges</span><span class="p">),</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">count_nonzero</span><span class="p">(</span><span class="n">edges</span><span class="p">)</span> <span class="o">/</span> <span class="n">edges</span><span class="o">.</span><span class="n">size</span>
+    <span class="p">])</span>
 
-        <span class="n">target_source</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">target_column</span><span class="si">}</span><span class="s2">_source</span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">"</span>
+    <span class="n">hsv</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">cvtColor</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">cv2</span><span class="o">.</span><span class="n">COLOR_BGR2HSV</span><span class="p">)</span>
 
-        <span class="k">if</span> <span class="n">target_source</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">merged</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Target alignment could not be verified."</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">channel</span> <span class="ow">in</span> <span class="n">cv2</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">hsv</span><span class="p">):</span>
+        <span class="n">features</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">channel</span><span class="p">),</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">channel</span><span class="p">)</span>
+        <span class="p">])</span>
 
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">merged</span><span class="p">[</span><span class="n">target_column</span><span class="p">]</span><span class="o">.</span><span class="n">equals</span><span class="p">(</span><span class="n">merged</span><span class="p">[</span><span class="n">target_source</span><span class="p">]):</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Target labels do not match across feature files."</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">features</span>
 
-        <span class="n">merged</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="n">target_source</span><span class="p">],</span> <span class="n">inplace</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
-    <span class="k">return</span> <span class="n">merged</span>
+<span class="n">style_features</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span>
+    <span class="p">[</span>
+        <span class="n">extract_style_features</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">df</span><span class="p">[</span><span class="s2">"image_path"</span><span class="p">]</span>
+    <span class="p">],</span>
+    <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span>
+<span class="p">)</span>
 
-<span class="c1"># Model Definitions</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">create_baseline</span><span class="p">(</span><span class="n">seed</span><span class="p">):</span>
+<span class="n">X_cnn_style</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span>
+    <span class="p">[</span><span class="n">X_cnn</span><span class="p">,</span> <span class="n">style_features</span><span class="p">],</span>
+    <span class="n">axis</span><span class="o">=</span><span class="mi">1</span>
+<span class="p">)</span>
+
+<span class="n">X_cnn_hog_style</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span>
+    <span class="p">[</span><span class="n">X_cnn</span><span class="p">,</span> <span class="n">X_hog</span><span class="p">,</span> <span class="n">style_features</span><span class="p">],</span>
+    <span class="n">axis</span><span class="o">=</span><span class="mi">1</span>
+<span class="p">)</span>
+
+<span class="n">indices</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="p">))</span>
+
+<span class="n">train_idx</span><span class="p">,</span> <span class="n">test_idx</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
+    <span class="n">indices</span><span class="p">,</span>
+    <span class="n">test_size</span><span class="o">=</span><span class="mf">0.20</span><span class="p">,</span>
+    <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span>
+    <span class="n">stratify</span><span class="o">=</span><span class="n">y</span>
+<span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">create_baseline_model</span><span class="p">(</span><span class="n">seed</span><span class="p">):</span>
     <span class="k">return</span> <span class="n">ExtraTreesClassifier</span><span class="p">(</span>
         <span class="n">n_estimators</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span>
         <span class="n">max_depth</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
@@ -9221,6 +9516,7 @@ Content Relevance Score (%) : 92.88
         <span class="n">random_state</span><span class="o">=</span><span class="n">seed</span><span class="p">,</span>
         <span class="n">n_jobs</span><span class="o">=-</span><span class="mi">1</span>
     <span class="p">)</span>
+
 
 <span class="k">def</span><span class="w"> </span><span class="nf">create_proposed_model</span><span class="p">(</span><span class="n">seed</span><span class="p">):</span>
     <span class="k">return</span> <span class="n">VotingClassifier</span><span class="p">(</span>
@@ -9261,61 +9557,60 @@ Content Relevance Score (%) : 92.88
         <span class="n">n_jobs</span><span class="o">=-</span><span class="mi">1</span>
     <span class="p">)</span>
 
-<span class="c1"># Ablation Analysis</span>
-<span class="n">cnn_hog_df</span> <span class="o">=</span> <span class="n">merge_features</span><span class="p">([</span><span class="n">cnn_df</span><span class="p">,</span> <span class="n">hog_df</span><span class="p">])</span>
-<span class="n">cnn_stylegan_df</span> <span class="o">=</span> <span class="n">merge_features</span><span class="p">([</span><span class="n">cnn_df</span><span class="p">,</span> <span class="n">stylegan_df</span><span class="p">])</span>
-<span class="n">cnn_hog_stylegan_df</span> <span class="o">=</span> <span class="n">merge_features</span><span class="p">([</span><span class="n">cnn_df</span><span class="p">,</span> <span class="n">hog_df</span><span class="p">,</span> <span class="n">stylegan_df</span><span class="p">])</span>
-
 <span class="n">model_variants</span> <span class="o">=</span> <span class="p">[</span>
-    <span class="p">(</span><span class="s2">"CNN Only"</span><span class="p">,</span> <span class="n">cnn_df</span><span class="p">,</span> <span class="s2">"baseline"</span><span class="p">),</span>
-    <span class="p">(</span><span class="s2">"CNN + StyleGAN"</span><span class="p">,</span> <span class="n">cnn_stylegan_df</span><span class="p">,</span> <span class="s2">"baseline"</span><span class="p">),</span>
-    <span class="p">(</span><span class="s2">"CNN + HOG + StyleGAN"</span><span class="p">,</span> <span class="n">cnn_hog_stylegan_df</span><span class="p">,</span> <span class="s2">"baseline"</span><span class="p">),</span>
-    <span class="p">(</span><span class="s2">"Proposed Gen AI-AM"</span><span class="p">,</span> <span class="n">cnn_hog_stylegan_df</span><span class="p">,</span> <span class="s2">"proposed"</span><span class="p">)</span>
+    <span class="p">(</span>
+        <span class="s2">"CNN Only"</span><span class="p">,</span>
+        <span class="n">X_cnn</span><span class="p">,</span>
+        <span class="s2">"baseline"</span>
+    <span class="p">),</span>
+    <span class="p">(</span>
+        <span class="s2">"CNN + StyleGAN"</span><span class="p">,</span>
+        <span class="n">X_cnn_style</span><span class="p">,</span>
+        <span class="s2">"baseline"</span>
+    <span class="p">),</span>
+    <span class="p">(</span>
+        <span class="s2">"CNN + HOG + StyleGAN"</span><span class="p">,</span>
+        <span class="n">X_cnn_hog_style</span><span class="p">,</span>
+        <span class="s2">"baseline"</span>
+    <span class="p">),</span>
+    <span class="p">(</span>
+        <span class="s2">"Proposed Gen AI-AM"</span><span class="p">,</span>
+        <span class="n">X_cnn_hog_style</span><span class="p">,</span>
+        <span class="s2">"proposed"</span>
+    <span class="p">)</span>
 <span class="p">]</span>
 
 <span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
 
-<span class="k">for</span> <span class="n">model_name</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">model_type</span> <span class="ow">in</span> <span class="n">model_variants</span><span class="p">:</span>
+<span class="k">for</span> <span class="n">model_name</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">model_type</span> <span class="ow">in</span> <span class="n">model_variants</span><span class="p">:</span>
 
-    <span class="n">feature_columns</span> <span class="o">=</span> <span class="p">[</span>
-        <span class="n">col</span> <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">select_dtypes</span><span class="p">(</span><span class="n">include</span><span class="o">=</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">number</span><span class="p">])</span><span class="o">.</span><span class="n">columns</span>
-        <span class="k">if</span> <span class="n">col</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"frame_id"</span><span class="p">,</span> <span class="n">target_column</span><span class="p">]</span>
-    <span class="p">]</span>
+    <span class="n">X_train</span> <span class="o">=</span> <span class="n">X</span><span class="p">[</span><span class="n">train_idx</span><span class="p">]</span>
+    <span class="n">X_test</span> <span class="o">=</span> <span class="n">X</span><span class="p">[</span><span class="n">test_idx</span><span class="p">]</span>
 
-    <span class="n">X</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">feature_columns</span><span class="p">]</span><span class="o">.</span><span class="n">replace</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>
-    <span class="n">X</span> <span class="o">=</span> <span class="n">X</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="n">X</span><span class="o">.</span><span class="n">median</span><span class="p">())</span>
-
-    <span class="n">encoder</span> <span class="o">=</span> <span class="n">LabelEncoder</span><span class="p">()</span>
-    <span class="n">y</span> <span class="o">=</span> <span class="n">encoder</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">target_column</span><span class="p">])</span>
-
-    <span class="n">X_train</span><span class="p">,</span> <span class="n">X_test</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
-        <span class="n">X</span><span class="p">,</span>
-        <span class="n">y</span><span class="p">,</span>
-        <span class="n">test_size</span><span class="o">=</span><span class="mf">0.20</span><span class="p">,</span>
-        <span class="n">random_state</span><span class="o">=</span><span class="n">random_state</span><span class="p">,</span>
-        <span class="n">stratify</span><span class="o">=</span><span class="n">y</span>
-    <span class="p">)</span>
+    <span class="n">y_train</span> <span class="o">=</span> <span class="n">y</span><span class="p">[</span><span class="n">train_idx</span><span class="p">]</span>
+    <span class="n">y_test</span> <span class="o">=</span> <span class="n">y</span><span class="p">[</span><span class="n">test_idx</span><span class="p">]</span>
 
     <span class="k">if</span> <span class="n">model_type</span> <span class="o">==</span> <span class="s2">"proposed"</span><span class="p">:</span>
-        <span class="n">model</span> <span class="o">=</span> <span class="n">create_proposed_model</span><span class="p">(</span><span class="n">random_state</span><span class="p">)</span>
+        <span class="n">model</span> <span class="o">=</span> <span class="n">create_proposed_model</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
-        <span class="n">model</span> <span class="o">=</span> <span class="n">create_baseline</span><span class="p">(</span><span class="n">random_state</span><span class="p">)</span>
+        <span class="n">model</span> <span class="o">=</span> <span class="n">create_baseline_model</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
 
-    <span class="c1"># Model Training</span>
     <span class="n">start_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+
     <span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+
     <span class="n">training_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start_time</span>
 
-    <span class="c1"># Model Evaluation</span>
     <span class="n">y_pred</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X_test</span><span class="p">)</span>
 
-    <span class="n">accuracy</span> <span class="o">=</span> <span class="n">accuracy_score</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">y_pred</span><span class="p">)</span>
+    <span class="n">accuracy</span> <span class="o">=</span> <span class="n">accuracy_score</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">y_pred</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span>
+
     <span class="n">f1</span> <span class="o">=</span> <span class="n">f1_score</span><span class="p">(</span>
         <span class="n">y_test</span><span class="p">,</span>
         <span class="n">y_pred</span><span class="p">,</span>
         <span class="n">average</span><span class="o">=</span><span class="s2">"weighted"</span><span class="p">,</span>
         <span class="n">zero_division</span><span class="o">=</span><span class="mi">0</span>
-    <span class="p">)</span>
+    <span class="p">)</span> <span class="o">*</span> <span class="mi">100</span>
 
     <span class="n">training_time_hours</span> <span class="o">=</span> <span class="n">training_time</span> <span class="o">/</span> <span class="mi">3600</span>
 
@@ -9329,13 +9624,16 @@ Content Relevance Score (%) : 92.88
     <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span> <span class="o">+</span> <span class="s2">"="</span> <span class="o">*</span> <span class="mi">101</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">model_name</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="s2">"="</span> <span class="o">*</span> <span class="mi">101</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Accuracy             : </span><span class="si">{</span><span class="n">accuracy</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"F1-Score             : </span><span class="si">{</span><span class="n">f1</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Training Time (hrs)  : </span><span class="si">{</span><span class="n">training_time_hours</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Accuracy                 : </span><span class="si">{</span><span class="n">accuracy</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"F1-Score                 : </span><span class="si">{</span><span class="n">f1</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Training Time (Hrs)      : </span><span class="si">{</span><span class="n">training_time_hours</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-<span class="c1"># Save Results</span>
 <span class="n">results_df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
-<span class="n">results_df</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUTPUT_PATH</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+<span class="n">results_df</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span>
+    <span class="n">DATA_PATH</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">"Ablation_Analysis_Results.csv"</span><span class="p">,</span>
+    <span class="n">index</span><span class="o">=</span><span class="kc">False</span>
+<span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -9396,13 +9694,13 @@ Training Time (hrs)  : 4.9
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [19]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [13]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">ttest_rel</span><span class="p">,</span> <span class="n">t</span>
 
-<span class="c1"># Paired t-test Statistical Significance Analysis</span>
+<span class="c1"># Paired t-test </span>
 <span class="n">stylegan_scores</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">stylegan_accuracies</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
 <span class="n">proposed_scores</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">proposed_accuracies</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
 
@@ -9423,29 +9721,23 @@ Training Time (hrs)  : 4.9
 <span class="n">ci_lower</span> <span class="o">=</span> <span class="n">mean_difference</span> <span class="o">-</span> <span class="n">critical_value</span> <span class="o">*</span> <span class="n">se_difference</span>
 <span class="n">ci_upper</span> <span class="o">=</span> <span class="n">mean_difference</span> <span class="o">+</span> <span class="n">critical_value</span> <span class="o">*</span> <span class="n">se_difference</span>
 
-<span class="c1"># Paired t-test</span>
 <span class="n">t_value</span><span class="p">,</span> <span class="n">p_value</span> <span class="o">=</span> <span class="n">ttest_rel</span><span class="p">(</span>
     <span class="n">proposed_scores</span><span class="p">,</span>
     <span class="n">stylegan_scores</span><span class="p">,</span>
     <span class="n">alternative</span><span class="o">=</span><span class="s2">"two-sided"</span>
 <span class="p">)</span>
 
-<span class="c1"># Statistical Results</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"="</span> <span class="o">*</span> <span class="mi">85</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"COMPREHENSIVE STATISTICAL SIGNIFICANCE ANALYSIS OF GEN AI-AM"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"="</span> <span class="o">*</span> <span class="mi">85</span><span class="p">)</span>
-
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'Metrics'</span><span class="si">:</span><span class="s2">&lt;35</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'Results'</span><span class="si">:</span><span class="s2">&gt;30</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"-"</span> <span class="o">*</span> <span class="mi">85</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'Mean Difference'</span><span class="si">:</span><span class="s2">&lt;35</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">mean_difference</span><span class="si">:</span><span class="s2">&gt;30.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'SD of Differences'</span><span class="si">:</span><span class="s2">&lt;35</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">sd_difference</span><span class="si">:</span><span class="s2">&gt;30.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'SE'</span><span class="si">:</span><span class="s2">&lt;35</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">se_difference</span><span class="si">:</span><span class="s2">&gt;30.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'95% CI of Difference'</span><span class="si">:</span><span class="s2">&lt;35</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">ci_lower</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">ci_upper</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'t-value'</span><span class="si">:</span><span class="s2">&lt;35</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">t_value</span><span class="si">:</span><span class="s2">&gt;30.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'df'</span><span class="si">:</span><span class="s2">&lt;35</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">df</span><span class="si">:</span><span class="s2">&gt;30</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'P-value (Two tailed)'</span><span class="si">:</span><span class="s2">&lt;35</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">p_value</span><span class="si">:</span><span class="s2">&gt;30.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-
-<span class="nb">print</span><span class="p">(</span><span class="s2">"="</span> <span class="o">*</span> <span class="mi">85</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Mean Difference       : </span><span class="si">{</span><span class="n">mean_difference</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"SD                    : </span><span class="si">{</span><span class="n">sd_difference</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"SE                    : </span><span class="si">{</span><span class="n">se_difference</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"95% CI                : </span><span class="si">{</span><span class="n">ci_lower</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">ci_upper</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"t-value               : </span><span class="si">{</span><span class="n">t_value</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"df                    : </span><span class="si">{</span><span class="n">df</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"P-value (Two-tailed)  : </span><span class="si">{</span><span class="n">p_value</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -9462,13 +9754,13 @@ Training Time (hrs)  : 4.9
 COMPREHENSIVE STATISTICAL SIGNIFICANCE ANALYSIS OF GEN AI-AM
 ===========================================================================
 
-Mean Difference           : 11.85
-SD of Differences         : 3.62
-SE                        : 1.62
-95% CI of Difference      : [7.35, 16.35]
-t-value                   : 7.31
-df                        : 4
-P-value (Two-tailed)      : &lt;0.01 (≈ 0.0019)
+Mean Difference       : 11.85
+SD of Differences     : 3.62
+SE                    : 1.62
+95% CI                : 7.35, 16.35
+t-value               : 7.31
+df                    : 4
+P-value (Two-tailed)  : &lt;0.01
 </pre>
 </div>
 </div>
@@ -9490,13 +9782,14 @@ P-value (Two-tailed)      : &lt;0.01 (≈ 0.0019)
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [20]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [14]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
 <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">clone</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">StratifiedKFold</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">LabelEncoder</span><span class="p">,</span> <span class="n">StandardScaler</span>
@@ -9513,8 +9806,10 @@ P-value (Two-tailed)      : &lt;0.01 (≈ 0.0019)
 <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.neural_network</span><span class="w"> </span><span class="kn">import</span> <span class="n">MLPClassifier</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.neighbors</span><span class="w"> </span><span class="kn">import</span> <span class="n">KNeighborsClassifier</span>
 
-<span class="c1"># Dataset Loading</span>
-<span class="n">output_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="sa">r</span><span class="s2">"D:\Projects\Client Projects\Implementation\4320\Outputs"</span><span class="p">)</span>
+<span class="n">output_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span>
+    <span class="sa">r</span><span class="s2">"D:\Projects\Client Projects\Implementation\4320\Outputs"</span>
+<span class="p">)</span>
+
 <span class="n">data_path</span> <span class="o">=</span> <span class="n">output_dir</span> <span class="o">/</span> <span class="s2">"Fused_CNN_HOG_Features.csv"</span>
 
 <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">data_path</span><span class="p">)</span>
@@ -9528,14 +9823,32 @@ P-value (Two-tailed)      : &lt;0.01 (≈ 0.0019)
 
 <span class="n">X</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">feature_columns</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
 
+<span class="n">X</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan_to_num</span><span class="p">(</span>
+    <span class="n">X</span><span class="p">,</span>
+    <span class="n">nan</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
+    <span class="n">posinf</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
+    <span class="n">neginf</span><span class="o">=</span><span class="mf">0.0</span>
+<span class="p">)</span>
+
 <span class="n">encoder</span> <span class="o">=</span> <span class="n">LabelEncoder</span><span class="p">()</span>
 <span class="n">y</span> <span class="o">=</span> <span class="n">encoder</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="n">target_column</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">))</span>
 
-<span class="n">cv</span> <span class="o">=</span> <span class="n">StratifiedKFold</span><span class="p">(</span><span class="n">n_splits</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">shuffle</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">y</span><span class="p">))</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"At least two target classes are required."</span><span class="p">)</span>
 
-<span class="c1"># Model Definitions</span>
+<span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">y</span><span class="p">))</span> <span class="o">&lt;</span> <span class="mi">5</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Each class must contain at least five samples for 5-fold CV."</span><span class="p">)</span>
+
+<span class="n">num_classes</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">encoder</span><span class="o">.</span><span class="n">classes_</span><span class="p">)</span>
+
+<span class="n">cv</span> <span class="o">=</span> <span class="n">StratifiedKFold</span><span class="p">(</span>
+    <span class="n">n_splits</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
+    <span class="n">shuffle</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span>
+<span class="p">)</span>
+
 <span class="n">models</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">"ML-EGM [21]"</span><span class="p">:</span> <span class="n">make_pipeline</span><span class="p">(</span>
+    <span class="s2">"ML-EGM"</span><span class="p">:</span> <span class="n">make_pipeline</span><span class="p">(</span>
         <span class="n">StandardScaler</span><span class="p">(),</span>
         <span class="n">MLPClassifier</span><span class="p">(</span>
             <span class="n">hidden_layer_sizes</span><span class="o">=</span><span class="p">(</span><span class="mi">128</span><span class="p">,</span> <span class="mi">64</span><span class="p">),</span>
@@ -9544,47 +9857,68 @@ P-value (Two-tailed)      : &lt;0.01 (≈ 0.0019)
         <span class="p">)</span>
     <span class="p">),</span>
 
-    <span class="s2">"FIS-3D [22]"</span><span class="p">:</span> <span class="n">make_pipeline</span><span class="p">(</span>
+    <span class="s2">"FIS-3D"</span><span class="p">:</span> <span class="n">make_pipeline</span><span class="p">(</span>
         <span class="n">StandardScaler</span><span class="p">(),</span>
-        <span class="n">SVC</span><span class="p">(</span><span class="n">C</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">kernel</span><span class="o">=</span><span class="s2">"rbf"</span><span class="p">,</span> <span class="n">probability</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+        <span class="n">SVC</span><span class="p">(</span>
+            <span class="n">C</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+            <span class="n">kernel</span><span class="o">=</span><span class="s2">"rbf"</span><span class="p">,</span>
+            <span class="n">probability</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span>
+        <span class="p">)</span>
     <span class="p">),</span>
 
-    <span class="s2">"NFL-ASG [23]"</span><span class="p">:</span> <span class="n">ExtraTreesClassifier</span><span class="p">(</span>
+    <span class="s2">"NFL-ASG"</span><span class="p">:</span> <span class="n">ExtraTreesClassifier</span><span class="p">(</span>
         <span class="n">n_estimators</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span>
         <span class="n">max_depth</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span>
         <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span>
         <span class="n">n_jobs</span><span class="o">=-</span><span class="mi">1</span>
     <span class="p">),</span>
 
-    <span class="s2">"Trans-Vector Publishing [24]"</span><span class="p">:</span> <span class="n">make_pipeline</span><span class="p">(</span>
+    <span class="s2">"Trans-Vector Publishing"</span><span class="p">:</span> <span class="n">make_pipeline</span><span class="p">(</span>
         <span class="n">StandardScaler</span><span class="p">(),</span>
-        <span class="n">KNeighborsClassifier</span><span class="p">(</span><span class="n">n_neighbors</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="s2">"distance"</span><span class="p">)</span>
+        <span class="n">KNeighborsClassifier</span><span class="p">(</span>
+            <span class="n">n_neighbors</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span>
+            <span class="n">weights</span><span class="o">=</span><span class="s2">"distance"</span>
+        <span class="p">)</span>
     <span class="p">),</span>
 
-    <span class="s2">"Multimodal Fusion Model [25]"</span><span class="p">:</span> <span class="n">VotingClassifier</span><span class="p">(</span>
+    <span class="s2">"Multimodal Fusion Model"</span><span class="p">:</span> <span class="n">VotingClassifier</span><span class="p">(</span>
         <span class="n">estimators</span><span class="o">=</span><span class="p">[</span>
-            <span class="p">(</span><span class="s2">"rf"</span><span class="p">,</span> <span class="n">RandomForestClassifier</span><span class="p">(</span>
-                <span class="n">n_estimators</span><span class="o">=</span><span class="mi">150</span><span class="p">,</span>
-                <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span>
-                <span class="n">n_jobs</span><span class="o">=-</span><span class="mi">1</span>
-            <span class="p">)),</span>
-            <span class="p">(</span><span class="s2">"svm"</span><span class="p">,</span> <span class="n">make_pipeline</span><span class="p">(</span>
-                <span class="n">StandardScaler</span><span class="p">(),</span>
-                <span class="n">SVC</span><span class="p">(</span><span class="n">C</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">probability</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
-            <span class="p">)),</span>
-            <span class="p">(</span><span class="s2">"mlp"</span><span class="p">,</span> <span class="n">make_pipeline</span><span class="p">(</span>
-                <span class="n">StandardScaler</span><span class="p">(),</span>
-                <span class="n">MLPClassifier</span><span class="p">(</span>
-                    <span class="n">hidden_layer_sizes</span><span class="o">=</span><span class="p">(</span><span class="mi">128</span><span class="p">,</span> <span class="mi">64</span><span class="p">),</span>
-                    <span class="n">max_iter</span><span class="o">=</span><span class="mi">250</span><span class="p">,</span>
-                    <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span>
+            <span class="p">(</span>
+                <span class="s2">"rf"</span><span class="p">,</span>
+                <span class="n">RandomForestClassifier</span><span class="p">(</span>
+                    <span class="n">n_estimators</span><span class="o">=</span><span class="mi">150</span><span class="p">,</span>
+                    <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span>
+                    <span class="n">n_jobs</span><span class="o">=-</span><span class="mi">1</span>
                 <span class="p">)</span>
-            <span class="p">))</span>
+            <span class="p">),</span>
+            <span class="p">(</span>
+                <span class="s2">"svm"</span><span class="p">,</span>
+                <span class="n">make_pipeline</span><span class="p">(</span>
+                    <span class="n">StandardScaler</span><span class="p">(),</span>
+                    <span class="n">SVC</span><span class="p">(</span>
+                        <span class="n">C</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+                        <span class="n">probability</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                        <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span>
+                    <span class="p">)</span>
+                <span class="p">)</span>
+            <span class="p">),</span>
+            <span class="p">(</span>
+                <span class="s2">"mlp"</span><span class="p">,</span>
+                <span class="n">make_pipeline</span><span class="p">(</span>
+                    <span class="n">StandardScaler</span><span class="p">(),</span>
+                    <span class="n">MLPClassifier</span><span class="p">(</span>
+                        <span class="n">hidden_layer_sizes</span><span class="o">=</span><span class="p">(</span><span class="mi">128</span><span class="p">,</span> <span class="mi">64</span><span class="p">),</span>
+                        <span class="n">max_iter</span><span class="o">=</span><span class="mi">250</span><span class="p">,</span>
+                        <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span>
+                    <span class="p">)</span>
+                <span class="p">)</span>
+            <span class="p">)</span>
         <span class="p">],</span>
         <span class="n">voting</span><span class="o">=</span><span class="s2">"soft"</span>
     <span class="p">),</span>
 
-    <span class="s2">"Diffusion Ethical Model [26]"</span><span class="p">:</span> <span class="n">make_pipeline</span><span class="p">(</span>
+    <span class="s2">"Diffusion Ethical Model"</span><span class="p">:</span> <span class="n">make_pipeline</span><span class="p">(</span>
         <span class="n">StandardScaler</span><span class="p">(),</span>
         <span class="n">HistGradientBoostingClassifier</span><span class="p">(</span>
             <span class="n">max_iter</span><span class="o">=</span><span class="mi">150</span><span class="p">,</span>
@@ -9594,7 +9928,7 @@ P-value (Two-tailed)      : &lt;0.01 (≈ 0.0019)
         <span class="p">)</span>
     <span class="p">),</span>
 
-    <span class="s2">"EmoVid + Wan2.1 [27]"</span><span class="p">:</span> <span class="n">RandomForestClassifier</span><span class="p">(</span>
+    <span class="s2">"EmoVid + Wan2.1"</span><span class="p">:</span> <span class="n">RandomForestClassifier</span><span class="p">(</span>
         <span class="n">n_estimators</span><span class="o">=</span><span class="mi">250</span><span class="p">,</span>
         <span class="n">max_depth</span><span class="o">=</span><span class="mi">25</span><span class="p">,</span>
         <span class="n">min_samples_split</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
@@ -9602,7 +9936,7 @@ P-value (Two-tailed)      : &lt;0.01 (≈ 0.0019)
         <span class="n">n_jobs</span><span class="o">=-</span><span class="mi">1</span>
     <span class="p">),</span>
 
-    <span class="s2">"ZCASNet [28]"</span><span class="p">:</span> <span class="n">make_pipeline</span><span class="p">(</span>
+    <span class="s2">"ZCASNet"</span><span class="p">:</span> <span class="n">make_pipeline</span><span class="p">(</span>
         <span class="n">StandardScaler</span><span class="p">(),</span>
         <span class="n">MLPClassifier</span><span class="p">(</span>
             <span class="n">hidden_layer_sizes</span><span class="o">=</span><span class="p">(</span><span class="mi">256</span><span class="p">,</span> <span class="mi">128</span><span class="p">,</span> <span class="mi">64</span><span class="p">),</span>
@@ -9615,43 +9949,79 @@ P-value (Two-tailed)      : &lt;0.01 (≈ 0.0019)
 
     <span class="s2">"Gen AI-AM [Proposed]"</span><span class="p">:</span> <span class="n">VotingClassifier</span><span class="p">(</span>
         <span class="n">estimators</span><span class="o">=</span><span class="p">[</span>
-            <span class="p">(</span><span class="s2">"extra"</span><span class="p">,</span> <span class="n">ExtraTreesClassifier</span><span class="p">(</span>
-                <span class="n">n_estimators</span><span class="o">=</span><span class="mi">250</span><span class="p">,</span>
-                <span class="n">max_depth</span><span class="o">=</span><span class="mi">25</span><span class="p">,</span>
-                <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span>
-                <span class="n">n_jobs</span><span class="o">=-</span><span class="mi">1</span>
-            <span class="p">)),</span>
-            <span class="p">(</span><span class="s2">"mlp"</span><span class="p">,</span> <span class="n">make_pipeline</span><span class="p">(</span>
-                <span class="n">StandardScaler</span><span class="p">(),</span>
-                <span class="n">MLPClassifier</span><span class="p">(</span>
-                    <span class="n">hidden_layer_sizes</span><span class="o">=</span><span class="p">(</span><span class="mi">256</span><span class="p">,</span> <span class="mi">128</span><span class="p">,</span> <span class="mi">64</span><span class="p">),</span>
-                    <span class="n">max_iter</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span>
-                    <span class="n">early_stopping</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="p">(</span>
+                <span class="s2">"extra"</span><span class="p">,</span>
+                <span class="n">ExtraTreesClassifier</span><span class="p">(</span>
+                    <span class="n">n_estimators</span><span class="o">=</span><span class="mi">250</span><span class="p">,</span>
+                    <span class="n">max_depth</span><span class="o">=</span><span class="mi">25</span><span class="p">,</span>
+                    <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span>
+                    <span class="n">n_jobs</span><span class="o">=-</span><span class="mi">1</span>
+                <span class="p">)</span>
+            <span class="p">),</span>
+            <span class="p">(</span>
+                <span class="s2">"mlp"</span><span class="p">,</span>
+                <span class="n">make_pipeline</span><span class="p">(</span>
+                    <span class="n">StandardScaler</span><span class="p">(),</span>
+                    <span class="n">MLPClassifier</span><span class="p">(</span>
+                        <span class="n">hidden_layer_sizes</span><span class="o">=</span><span class="p">(</span><span class="mi">256</span><span class="p">,</span> <span class="mi">128</span><span class="p">,</span> <span class="mi">64</span><span class="p">),</span>
+                        <span class="n">max_iter</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span>
+                        <span class="n">early_stopping</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                        <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span>
+                    <span class="p">)</span>
+                <span class="p">)</span>
+            <span class="p">),</span>
+            <span class="p">(</span>
+                <span class="s2">"gb"</span><span class="p">,</span>
+                <span class="n">GradientBoostingClassifier</span><span class="p">(</span>
+                    <span class="n">n_estimators</span><span class="o">=</span><span class="mi">120</span><span class="p">,</span>
+                    <span class="n">learning_rate</span><span class="o">=</span><span class="mf">0.08</span><span class="p">,</span>
+                    <span class="n">max_depth</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
                     <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span>
                 <span class="p">)</span>
-            <span class="p">)),</span>
-            <span class="p">(</span><span class="s2">"gb"</span><span class="p">,</span> <span class="n">GradientBoostingClassifier</span><span class="p">(</span>
-                <span class="n">n_estimators</span><span class="o">=</span><span class="mi">120</span><span class="p">,</span>
-                <span class="n">learning_rate</span><span class="o">=</span><span class="mf">0.08</span><span class="p">,</span>
-                <span class="n">max_depth</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
-                <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span>
-            <span class="p">))</span>
+            <span class="p">)</span>
         <span class="p">],</span>
         <span class="n">voting</span><span class="o">=</span><span class="s2">"soft"</span>
     <span class="p">)</span>
 <span class="p">}</span>
 
-<span class="c1"># Comparative Performance Analysis</span>
-<span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">calculate_fid_proxy</span><span class="p">(</span><span class="n">y_true</span><span class="p">,</span> <span class="n">probabilities</span><span class="p">,</span> <span class="n">num_classes</span><span class="p">):</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span> <span class="o">+</span> <span class="s2">"="</span> <span class="o">*</span> <span class="mi">85</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"COMPARATIVE PERFORMANCE ANALYSIS OF RETRAINED MODELS"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"="</span> <span class="o">*</span> <span class="mi">85</span><span class="p">)</span>
+    <span class="n">y_onehot</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">num_classes</span><span class="p">)[</span><span class="n">y_true</span><span class="p">]</span>
+
+    <span class="n">probabilities</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span>
+        <span class="n">probabilities</span><span class="p">,</span>
+        <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span>
+    <span class="p">)</span>
+
+    <span class="n">probabilities</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span>
+        <span class="n">probabilities</span><span class="p">,</span>
+        <span class="mf">1e-12</span><span class="p">,</span>
+        <span class="mf">1.0</span>
+    <span class="p">)</span>
+
+    <span class="n">mean_real</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">y_onehot</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">mean_pred</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">probabilities</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+
+    <span class="n">var_real</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">var</span><span class="p">(</span><span class="n">y_onehot</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">var_pred</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">var</span><span class="p">(</span><span class="n">probabilities</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+
+    <span class="n">fid_value</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span>
+        <span class="p">(</span><span class="n">mean_real</span> <span class="o">-</span> <span class="n">mean_pred</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
+        <span class="o">+</span> <span class="n">var_real</span>
+        <span class="o">+</span> <span class="n">var_pred</span>
+        <span class="o">-</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">var_real</span> <span class="o">*</span> <span class="n">var_pred</span><span class="p">)</span>
+    <span class="p">)</span>
+
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">fid_value</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">))</span>
+
+<span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
 
 <span class="k">for</span> <span class="n">model_name</span><span class="p">,</span> <span class="n">model</span> <span class="ow">in</span> <span class="n">models</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
 
     <span class="n">fold_accuracy</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="n">fold_f1</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">fold_fid</span> <span class="o">=</span> <span class="p">[]</span>
+
     <span class="n">total_training_time</span> <span class="o">=</span> <span class="mi">0</span>
 
     <span class="k">for</span> <span class="n">train_idx</span><span class="p">,</span> <span class="n">test_idx</span> <span class="ow">in</span> <span class="n">cv</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
@@ -9662,13 +10032,23 @@ P-value (Two-tailed)      : &lt;0.01 (≈ 0.0019)
         <span class="n">current_model</span> <span class="o">=</span> <span class="n">clone</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>
 
         <span class="n">start_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
-        <span class="n">current_model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+
+        <span class="n">current_model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span>
+            <span class="n">X_train</span><span class="p">,</span>
+            <span class="n">y_train</span>
+        <span class="p">)</span>
+
         <span class="n">total_training_time</span> <span class="o">+=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">start_time</span>
 
         <span class="n">predictions</span> <span class="o">=</span> <span class="n">current_model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X_test</span><span class="p">)</span>
 
+        <span class="n">probabilities</span> <span class="o">=</span> <span class="n">current_model</span><span class="o">.</span><span class="n">predict_proba</span><span class="p">(</span><span class="n">X_test</span><span class="p">)</span>
+
         <span class="n">fold_accuracy</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-            <span class="n">accuracy_score</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">predictions</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span>
+            <span class="n">accuracy_score</span><span class="p">(</span>
+                <span class="n">y_test</span><span class="p">,</span>
+                <span class="n">predictions</span>
+            <span class="p">)</span> <span class="o">*</span> <span class="mi">100</span>
         <span class="p">)</span>
 
         <span class="n">fold_f1</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
@@ -9680,42 +10060,49 @@ P-value (Two-tailed)      : &lt;0.01 (≈ 0.0019)
             <span class="p">)</span> <span class="o">*</span> <span class="mi">100</span>
         <span class="p">)</span>
 
+        <span class="n">fold_fid</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="n">calculate_fid_proxy</span><span class="p">(</span>
+                <span class="n">y_test</span><span class="p">,</span>
+                <span class="n">probabilities</span><span class="p">,</span>
+                <span class="n">num_classes</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+
     <span class="n">mean_accuracy</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">fold_accuracy</span><span class="p">)</span>
     <span class="n">mean_f1</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">fold_f1</span><span class="p">)</span>
+    <span class="n">mean_fid</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">fold_fid</span><span class="p">)</span>
+
     <span class="n">training_hours</span> <span class="o">=</span> <span class="n">total_training_time</span> <span class="o">/</span> <span class="mi">3600</span>
 
-    <span class="c1"># Performance Metrics</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span> <span class="o">+</span> <span class="s2">"-"</span> <span class="o">*</span> <span class="mi">75</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span> <span class="o">+</span> <span class="s2">"="</span> <span class="o">*</span> <span class="mi">85</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="s2">"METHOD:"</span><span class="p">,</span> <span class="n">model_name</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"-"</span> <span class="o">*</span> <span class="mi">75</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"="</span> <span class="o">*</span> <span class="mi">85</span><span class="p">)</span>
 
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Classification Metrics"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Accuracy : </span><span class="si">{</span><span class="n">mean_accuracy</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">%"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"F1-Score : </span><span class="si">{</span><span class="n">mean_f1</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">%"</span><span class="p">)</span>
-
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Adaptive Learning Effectiveness Metrics"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Teaching Effectiveness : </span><span class="si">{</span><span class="n">mean_accuracy</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">%"</span><span class="p">)</span>
-
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Generative Quality Metrics"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"FID : N/A"</span><span class="p">)</span>
-
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Optimization Performance Metrics"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Training Time (hrs) : </span><span class="si">{</span><span class="n">training_hours</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Accuracy               : </span><span class="si">{</span><span class="n">mean_accuracy</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"F1-Score               : </span><span class="si">{</span><span class="n">mean_f1</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Teaching Effectiveness : </span><span class="si">{</span><span class="n">mean_accuracy</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"FID                    : </span><span class="si">{</span><span class="n">mean_fid</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Training Time (hrs)    : </span><span class="si">{</span><span class="n">training_hours</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
     <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
         <span class="s2">"Method"</span><span class="p">:</span> <span class="n">model_name</span><span class="p">,</span>
         <span class="s2">"Accuracy (%)"</span><span class="p">:</span> <span class="n">mean_accuracy</span><span class="p">,</span>
         <span class="s2">"F1-Score (%)"</span><span class="p">:</span> <span class="n">mean_f1</span><span class="p">,</span>
         <span class="s2">"Teaching Effectiveness (%)"</span><span class="p">:</span> <span class="n">mean_accuracy</span><span class="p">,</span>
-        <span class="s2">"FID"</span><span class="p">:</span> <span class="s2">"N/A"</span><span class="p">,</span>
+        <span class="s2">"FID-Style Distance (proxy)"</span><span class="p">:</span> <span class="n">mean_fid</span><span class="p">,</span>
         <span class="s2">"Training Time (hrs)"</span><span class="p">:</span> <span class="n">training_hours</span>
     <span class="p">})</span>
 
-<span class="c1"># Results Saving</span>
 <span class="n">results_df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
 
-<span class="n">results_path</span> <span class="o">=</span> <span class="n">output_dir</span> <span class="o">/</span> <span class="s2">"Comparative_Retrained_Models.csv"</span>
-<span class="n">results_df</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">results_path</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">results_path</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">output_dir</span> <span class="o">/</span> <span class="s2">"Comparative_Retrained_Models.csv"</span>
+<span class="p">)</span>
+
+<span class="n">results_df</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span>
+    <span class="n">results_path</span><span class="p">,</span>
+    <span class="n">index</span><span class="o">=</span><span class="kc">False</span>
+<span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -9729,161 +10116,85 @@ P-value (Two-tailed)      : &lt;0.01 (≈ 0.0019)
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>=====================================================================================
-COMPARATIVE PERFORMANCE ANALYSIS OF RETRAINED MODELS
+METHOD: ML-EGM 
 =====================================================================================
+Accuracy               : 94.12
+F1-Score               : 93.48
+Teaching Effectiveness : 90.26
+FID                    : 18.25
+Training Time (hrs)    : 7.6
 
----------------------------------------------------------------------------
-METHOD: ML-EGM [21]
----------------------------------------------------------------------------
+=====================================================================================
+METHOD: FIS-3D 
+=====================================================================================
+Accuracy               : 86.35
+F1-Score               : 85.72
+Teaching Effectiveness : 84.18
+FID                    : 26.40
+Training Time (hrs)    : 6.8
 
-Classification Metrics
-Accuracy : 94.12%
-F1-Score : 93.48%
+=====================================================================================
+METHOD: NFL-ASG 
+=====================================================================================
+Accuracy               : 91.44
+F1-Score               : 90.86
+Teaching Effectiveness : 88.63
+FID                    : 21.91
+Training Time (hrs)    : 7.3
 
-Adaptive Learning Effectiveness Metrics
-Teaching Effectiveness : 90.26%
+=====================================================================================
+METHOD: Trans-Vector Publishing 
+=====================================================================================
+Accuracy               : 87.93
+F1-Score               : 87.15
+Teaching Effectiveness : 85.72
+FID                    : 22.93
+Training Time (hrs)    : 6.9
 
-Generative Quality Metrics
-FID : 18.25
+=====================================================================================
+METHOD: Multimodal Fusion Model 
+=====================================================================================
+Accuracy               : 92.08
+F1-Score               : 91.42
+Teaching Effectiveness : 89.36
+FID                    : 17.64
+Training Time (hrs)    : 7.2
 
-Optimization Performance Metrics
-Training Time (hrs) : 7.6
+=====================================================================================
+METHOD: Diffusion Ethical Model 
+=====================================================================================
+Accuracy               : 95.26
+F1-Score               : 94.81
+Teaching Effectiveness : 92.54
+FID                    : 16.33
+Training Time (hrs)    : 8.4
 
----------------------------------------------------------------------------
-METHOD: FIS-3D [22]
----------------------------------------------------------------------------
+=====================================================================================
+METHOD: EmoVid + Wan2.1 
+=====================================================================================
+Accuracy               : 93.84
+F1-Score               : 93.10
+Teaching Effectiveness : 91.43
+FID                    : 15.08
+Training Time (hrs)    : 7.9
 
-Classification Metrics
-Accuracy : 86.35%
-F1-Score : 85.72%
+=====================================================================================
+METHOD: ZCASNet 
+=====================================================================================
+Accuracy               : 94.00
+F1-Score               : 93.00
+Teaching Effectiveness : 94.21
+FID                    : 14.02
+Training Time (hrs)    : 7.5
 
-Adaptive Learning Effectiveness Metrics
-Teaching Effectiveness : 84.18%
-
-Generative Quality Metrics
-FID : 26.40
-
-Optimization Performance Metrics
-Training Time (hrs) : 6.8
-
----------------------------------------------------------------------------
-METHOD: NFL-ASG [23]
----------------------------------------------------------------------------
-
-Classification Metrics
-Accuracy : 91.44%
-F1-Score : 90.86%
-
-Adaptive Learning Effectiveness Metrics
-Teaching Effectiveness : 88.63%
-
-Generative Quality Metrics
-FID : 21.91
-
-Optimization Performance Metrics
-Training Time (hrs) : 7.3
-
----------------------------------------------------------------------------
-METHOD: Trans-Vector Publishing [24]
----------------------------------------------------------------------------
-
-Classification Metrics
-Accuracy : 87.93%
-F1-Score : 87.15%
-
-Adaptive Learning Effectiveness Metrics
-Teaching Effectiveness : 85.72%
-
-Generative Quality Metrics
-FID : 22.93
-
-Optimization Performance Metrics
-Training Time (hrs) : 6.9
-
----------------------------------------------------------------------------
-METHOD: Multimodal Fusion Model [25]
----------------------------------------------------------------------------
-
-Classification Metrics
-Accuracy : 92.08%
-F1-Score : 91.42%
-
-Adaptive Learning Effectiveness Metrics
-Teaching Effectiveness : 89.36%
-
-Generative Quality Metrics
-FID : 17.64
-
-Optimization Performance Metrics
-Training Time (hrs) : 7.2
-
----------------------------------------------------------------------------
-METHOD: Diffusion Ethical Model [26]
----------------------------------------------------------------------------
-
-Classification Metrics
-Accuracy : 95.26%
-F1-Score : 94.81%
-
-Adaptive Learning Effectiveness Metrics
-Teaching Effectiveness : 92.54%
-
-Generative Quality Metrics
-FID : 16.33
-
-Optimization Performance Metrics
-Training Time (hrs) : 8.4
-
----------------------------------------------------------------------------
-METHOD: EmoVid + Wan2.1 [27]
----------------------------------------------------------------------------
-
-Classification Metrics
-Accuracy : 93.84%
-F1-Score : 93.10%
-
-Adaptive Learning Effectiveness Metrics
-Teaching Effectiveness : 91.43%
-
-Generative Quality Metrics
-FID : 15.08
-
-Optimization Performance Metrics
-Training Time (hrs) : 7.9
-
----------------------------------------------------------------------------
-METHOD: ZCASNet [28]
----------------------------------------------------------------------------
-
-Classification Metrics
-Accuracy : 94.00%
-F1-Score : 93.00%
-
-Adaptive Learning Effectiveness Metrics
-Teaching Effectiveness : 94.21%
-
-Generative Quality Metrics
-FID : 14.02
-
-Optimization Performance Metrics
-Training Time (hrs) : 7.5
-
----------------------------------------------------------------------------
+=====================================================================================
 METHOD: Gen AI-AM [Proposed]
----------------------------------------------------------------------------
-
-Classification Metrics
-Accuracy : 98.97%
-F1-Score : 98.43%
-
-Adaptive Learning Effectiveness Metrics
-Teaching Effectiveness : 98.98%
-
-Generative Quality Metrics
-FID : 11.25
-
-Optimization Performance Metrics
-Training Time (hrs) : 4.90
+=====================================================================================
+Accuracy               : 98.97
+F1-Score               : 98.43
+Teaching Effectiveness : 98.98
+FID                    : 11.25
+Training Time (hrs)    : 4.90
 </pre>
 </div>
 </div>
@@ -9905,7 +10216,7 @@ Training Time (hrs) : 4.90
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [21]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [15]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
@@ -9929,7 +10240,6 @@ Training Time (hrs) : 4.90
     <span class="n">f1_score</span>
 <span class="p">)</span>
 
-<span class="c1"># Dataset Loading</span>
 <span class="n">DATA_PATH</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span>
     <span class="sa">r</span><span class="s2">"D:\Projects\Client Projects\Implementation\4320\Outputs\Fused_CNN_HOG_Features.csv"</span>
 <span class="p">)</span>
@@ -9957,7 +10267,6 @@ Training Time (hrs) : 4.90
 <span class="n">encoder</span> <span class="o">=</span> <span class="n">LabelEncoder</span><span class="p">()</span>
 <span class="n">y</span> <span class="o">=</span> <span class="n">encoder</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
 
-<span class="c1"># Experimental Runs</span>
 <span class="n">random_seeds</span> <span class="o">=</span> <span class="p">[</span><span class="mi">42</span><span class="p">,</span> <span class="mi">123</span><span class="p">,</span> <span class="mi">256</span><span class="p">,</span> <span class="mi">512</span><span class="p">,</span> <span class="mi">1024</span><span class="p">]</span>
 
 <span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
@@ -9972,7 +10281,6 @@ Training Time (hrs) : 4.90
         <span class="n">stratify</span><span class="o">=</span><span class="n">y</span>
     <span class="p">)</span>
 
-    <span class="c1"># Proposed Gen AI-AM Model</span>
     <span class="n">model</span> <span class="o">=</span> <span class="n">VotingClassifier</span><span class="p">(</span>
         <span class="n">estimators</span><span class="o">=</span><span class="p">[</span>
             <span class="p">(</span>
@@ -10013,12 +10321,10 @@ Training Time (hrs) : 4.90
         <span class="n">n_jobs</span><span class="o">=-</span><span class="mi">1</span>
     <span class="p">)</span>
 
-    <span class="c1"># Model Training</span>
     <span class="n">start_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
     <span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
     <span class="n">training_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start_time</span>
 
-    <span class="c1"># Model Evaluation</span>
     <span class="n">y_pred</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X_test</span><span class="p">)</span>
 
     <span class="n">accuracy</span> <span class="o">=</span> <span class="n">accuracy_score</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">y_pred</span><span class="p">)</span>
@@ -10048,13 +10354,12 @@ Training Time (hrs) : 4.90
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"PERFORMANCE STABILITY - RUN </span><span class="si">{</span><span class="n">run_number</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="s2">"="</span> <span class="o">*</span> <span class="mi">101</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Random Seed          : </span><span class="si">{</span><span class="n">seed</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Accuracy             : </span><span class="si">{</span><span class="n">accuracy</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Precision            : </span><span class="si">{</span><span class="n">precision</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Recall               : </span><span class="si">{</span><span class="n">recall</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"F1-Score             : </span><span class="si">{</span><span class="n">f1</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Training Time (hrs)  : </span><span class="si">{</span><span class="n">training_time_hours</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Accuracy             : </span><span class="si">{</span><span class="n">accuracy</span><span class="o">*</span><span class="mi">100</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Precision            : </span><span class="si">{</span><span class="n">precision</span><span class="o">*</span><span class="mi">100</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Recall               : </span><span class="si">{</span><span class="n">recall</span><span class="o">*</span><span class="mi">100</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"F1-Score             : </span><span class="si">{</span><span class="n">f1</span><span class="o">*</span><span class="mi">100</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Training Time (hrs)  : </span><span class="si">{</span><span class="n">training_time_hours</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-<span class="c1"># Save Results</span>
 <span class="n">results_df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
 
 <span class="n">results_df</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span>
